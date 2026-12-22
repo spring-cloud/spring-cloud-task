@@ -22,6 +22,7 @@ import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
@@ -50,10 +51,11 @@ public class TaskJobLauncherAutoConfiguration {
 	@Bean
 	@ConditionalOnClass(name = "org.springframework.boot.batch.autoconfigure.JobLauncherApplicationRunner")
 	public TaskJobLauncherApplicationRunnerFactoryBean taskJobLauncherApplicationRunner(JobOperator jobLauncher,
-			List<Job> jobs, JobRegistry jobRegistry, JobRepository jobRepository, BatchProperties batchProperties) {
+			List<Job> jobs, ObjectProvider<JobRegistry> jobRegistry, JobRepository jobRepository,
+			BatchProperties batchProperties) {
 		TaskJobLauncherApplicationRunnerFactoryBean taskJobLauncherApplicationRunnerFactoryBean;
 		taskJobLauncherApplicationRunnerFactoryBean = new TaskJobLauncherApplicationRunnerFactoryBean(jobLauncher, jobs,
-				this.properties, jobRegistry, jobRepository, batchProperties);
+				this.properties, jobRegistry.getIfAvailable(), jobRepository, batchProperties);
 
 		return taskJobLauncherApplicationRunnerFactoryBean;
 	}

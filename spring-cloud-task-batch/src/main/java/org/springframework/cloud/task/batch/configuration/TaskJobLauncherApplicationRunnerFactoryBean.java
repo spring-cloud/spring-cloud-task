@@ -89,7 +89,9 @@ public class TaskJobLauncherApplicationRunnerFactoryBean
 		if (StringUtils.hasText(this.jobName)) {
 			taskJobLauncherApplicationRunner.setJobName(this.jobName);
 		}
-		taskJobLauncherApplicationRunner.setJobRegistry(this.jobRegistry);
+		if (this.jobRegistry != null) {
+			taskJobLauncherApplicationRunner.setJobRegistry(this.jobRegistry);
+		}
 
 		if (this.order != null) {
 			taskJobLauncherApplicationRunner.setOrder(this.order);

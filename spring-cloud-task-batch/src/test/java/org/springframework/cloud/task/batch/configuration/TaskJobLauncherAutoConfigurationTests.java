@@ -98,6 +98,20 @@ public class TaskJobLauncherAutoConfigurationTests {
 	}
 
 	@Test
+	public void testTaskJobLauncherCLRWithoutJobRegistry() {
+		new ApplicationContextRunner()
+			.withConfiguration(
+					AutoConfigurations.of(BatchAutoConfiguration.class, EmbeddedDataSourceConfiguration.class))
+			.withUserConfiguration(NoJobRegistryJobConfiguration.class)
+			.withPropertyValues("spring.cloud.task.batch.fail-on-job-failure=true")
+			.run(context -> {
+				assertThat(context).hasNotFailed();
+				assertThat(context).doesNotHaveBean(JobRegistry.class);
+				assertThat(context).hasSingleBean(TaskJobLauncherApplicationRunner.class);
+			});
+	}
+
+	@Test
 	public void testAutoBuiltDataSourceWithTaskJobLauncherCLRDisabled() {
 		this.contextRunner.run(context -> {
 			// assertThat(context).hasSingleBean(JobLauncherApplicationRunner.class);
@@ -128,6 +142,26 @@ public class TaskJobLauncherAutoConfigurationTests {
 		@Bean
 		JobRegistry jobRegistry() {
 			return new MapJobRegistry();
+		}
+
+	}
+
+	@Configuration
+	@EnableAutoConfiguration
+	static class NoJobRegistryJobConfiguration {
+
+		@Bean
+		public Job job(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
+			return new JobBuilder("job", jobRepository)
+				.start(new StepBuilder("step1", jobRepository)
+					.tasklet((contribution, chunkContext) -> RepeatStatus.FINISHED, transactionManager)
+					.build())
+				.build();
+		}
+
+		@Bean
+		PlatformTransactionManager transactionManager() {
+			return new ResourcelessTransactionManager();
 		}
 
 	}
